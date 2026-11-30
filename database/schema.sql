@@ -45,3 +45,9 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Make sure new users get ids after the guest user.
 SELECT setval('users_id_seq', GREATEST((SELECT MAX(id) FROM users), 1));
+-- Lab 7: notification idempotency
+ALTER TABLE notifications
+ADD COLUMN IF NOT EXISTS event_type VARCHAR(50);
+
+CREATE UNIQUE INDEX IF NOT EXISTS notifications_event_unique
+ON notifications (capsule_id, event_type);
