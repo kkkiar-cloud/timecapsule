@@ -8,7 +8,7 @@ function db(): PDO
 
     if ($pdo === null) {
         $dsn = sprintf(
-            'pgsql:host=%s;port=%s;dbname=%s',
+            'pgsql:host=%s;port=%s;dbname=%s;sslmode=require',
             config('DB_HOST', 'localhost'),
             config('DB_PORT', '5432'),
             config('DB_NAME', 'timecapsule')
