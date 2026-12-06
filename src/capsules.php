@@ -43,20 +43,31 @@ function capsules_on_wall(): array
 // Insert a capsule and return it as it is stored in the database.
 function capsule_create(array $data): array
 {
+    $encrypted = encrypt_message($data['message']);
+
     return db_query(
-        'INSERT INTO capsules (user_id, title, message, open_at, is_public, recipient_email, file_path, file_name, file_mime)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         RETURNING *',
+        'INSERT INTO capsules (
+            user_id, title, message, open_at,
+            is_public, recipient_email, file_path,
+            file_name, file_mime, message_ciphertext,
+            message_encrypted_key, message_iv, message_tag
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *',
         [
             $data['user_id'],
             $data['title'],
-            $data['message'],
-            $data['open_at_utc']->format('Y-m-d H:i:s'), // UTC
+            '',
+            $data['open_at_utc']->format('Y-m-d H:i:s'),
             $data['is_public'] ? 'true' : 'false',
             $data['recipient_email'] !== '' ? $data['recipient_email'] : null,
             $data['file_path'],
             $data['file_name'],
             $data['file_mime'],
+            $encrypted['ciphertext'],
+            $encrypted['encrypted_key'],
+            $encrypted['iv'],
+            $encrypted['tag'],
         ]
     )->fetch();
 }
@@ -234,4 +245,38 @@ function validate_upload(?array $file): array
 function max_upload_mb(): int
 {
     return config_int('MAX_UPLOAD_MB', 5);
+}
+
+// Decrypt only opened capsules visible to the current user.
+function capsule_read_message(array $capsule, ?array $user): string
+{
+    if (!capsule_is_opened($capsule) ||
+        !capsule_can_view($capsule, $user)) {
+        throw new RuntimeException('Capsule access denied.');
+    }
+
+
+    return decrypt_message(
+        $capsule['message_ciphertext'],
+        $capsule['message_encrypted_key'],
+        $capsule['message_iv'],
+        $capsule['message_tag']
+    );
+}
+
+
+// Keep the page available if KMS is unavailable.
+function capsule_display_message(array $capsule, ?array $user): string
+{
+    try {
+        return capsule_read_message($capsule, $user);
+    } catch (Throwable $e) {
+        error_log(
+            'Capsule message unavailable. Capsule ID: ' .
+            (int) $capsule['id'] .
+            '; Error: ' . get_class($e)
+        );
+
+        return 'Message temporarily unavailable.';
+    }
 }

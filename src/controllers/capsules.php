@@ -50,7 +50,24 @@ function capsules_store(): void
 
     // 2. Insert the row.
     $data['user_id'] = (int) $user['id'];
-    $capsule = capsule_create($data);
+    try {
+        $capsule = capsule_create($data);
+    } catch (Throwable $e) {
+        error_log('Capsule creation failed: ' . get_class($e));
+
+        if ($data['file_path'] !== null) {
+            try {
+                storage_delete($data['file_path']);
+            } catch (Throwable $cleanupError) {
+                error_log('Attachment cleanup failed.');
+            }
+        }
+
+        render_capsule_form($data, [
+            'message' => 'Unable to securely save the capsule. Please try again later.',
+        ], 503);
+        return;
+    }
 
     // 3. Publish the event for asynchronous notification processing.
     $recipient = $capsule['recipient_email'] ?? $user['email'];
