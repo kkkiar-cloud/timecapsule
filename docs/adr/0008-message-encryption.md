@@ -45,4 +45,4 @@
 
 При отказе KMS список и метаданные остаются доступны, текст заменяется сообщением об ошибке, новая капсула не сохраняется. После восстановления прав чтение возобновляется. При росте числа расшифровок или ужесточении требований к задержке следует пересмотреть чтение карточек и архитектуру управления ключами. Старые резервные копии могут содержать открытый текст; компрометация приложения с правом Decrypt остается угрозой.
 
-Источники: [AWS KMS concepts](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html), [AWS KMS pricing](https://aws.amazon.com/kms/pricing/), [AWS Pricing Calculator](https://calculator.aws/), [удаление ключей](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html), [результаты работы](../individual/README.md).
+
