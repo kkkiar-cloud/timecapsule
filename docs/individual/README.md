@@ -1,8 +1,8 @@
 # Индивидуальная работа. AWS Key Management Service
 
-* ФИО: [заполнить]
-* Группа: [заполнить]
-* Специальность: [заполнить]
+* ФИО: Кайнар Анна
+* Группа: IA2403
+* Специальность: Informatică aplicată
 * Вариант: B
 * Сервис: AWS KMS
 * Репозиторий: https://github.com/kkkiar-cloud/timecapsule
